@@ -8,7 +8,9 @@ With Node 24, the Firebase CLI and Java 21 installed, run `npm ci`, `npm run bui
 
 ## Enroll the first client
 
-Deploy the Firestore rules for the approved source alongside the website release. Use the existing backend's runtime variables to set `DEVELOPER_API_ENABLED=true` when ready to enroll the pilot member. The protected API, authorization flow, and consent page return 404 by default. Check the production request and consent flow before enabling public discovery with `DEVELOPER_API_DISCOVERY_ENABLED=true`. The pilot serves its own OpenAPI document at `/api/developer/v1/openapi.json`.
+Deploy the Firestore rules for the approved source alongside the website release. Set `DEVELOPER_API_ENABLED=true` when ready to enroll the pilot member, and verify the request and consent flow before setting `DEVELOPER_API_DISCOVERY_ENABLED=true`.
+
+Production App Hosting enables both flags after verification of the CLI pilot. Clients can discover the OAuth issuer at `/.well-known/oauth-authorization-server` and read the API contract at `/api/developer/v1/openapi.json`. An unauthenticated request to `/api/developer/v1/study-groups` returns `401` with a `WWW-Authenticate` challenge that links to the API's RFC 9728 metadata at `/.well-known/oauth-protected-resource/api/developer/v1`. The w3Develops CLI is the registered OAuth client, and token issuance still requires member consent and a maintainer grant.
 
 An eligible member signs into `/developer/access` and submits a use case. Run the maintainer commands in an authorized terminal using Application Default Credentials for the existing Firebase project. The maintainer label records the operator's name and the actual access boundary is Cloud IAM. Treat requests and UIDs as private operational data.
 

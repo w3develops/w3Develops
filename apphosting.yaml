@@ -23,8 +23,9 @@ env:
     value: "true"
     availability:
       - RUNTIME
+  # Advertise the verified CLI pilot's OAuth and API metadata.
   - variable: DEVELOPER_API_DISCOVERY_ENABLED
-    value: "false"
+    value: "true"
     availability:
       - RUNTIME
 
