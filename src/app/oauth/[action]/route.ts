@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import OAuth2Server from '@node-oauth/oauth2-server';
 import {
-  admit, clientId, consentPath, interactionCookie, interactionLifetime, isLoopbackRedirect, issuer, json,
-  pilotEnabled, privateHeaders, resource, secretPattern, singleValues, smallBody, verifierPattern,
+  admit, clientId, consentPath, interactionCookie, interactionLifetime, isDirectoryResource, isLoopbackRedirect, issuer, json,
+  pilotEnabled, privateHeaders, secretPattern, singleValues, smallBody, verifierPattern,
 } from '@/lib/developer-api/config';
 import { createInteraction } from '@/lib/developer-api/interaction';
 import { oauthServer, revokeToken } from '@/lib/developer-api/oauth';
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
   if (body?.client_id !== clientId || body.grant_type !== 'authorization_code' ||
       !isLoopbackRedirect(body.redirect_uri) || !secretPattern.test(body.code) ||
       !verifierPattern.test(body.code_verifier)) return invalid();
-  if (body.resource !== resource()) return json({ error: 'invalid_target' }, 400);
+  if (!isDirectoryResource(body.resource)) return json({ error: 'invalid_target' }, 400);
 
   const protocol = new OAuth2Server.Response();
   try {

@@ -1,4 +1,4 @@
-import { discoveryEnabled, issuer, json, scope } from '@/lib/developer-api/config';
+import { discoveryEnabled, issuer, json, scope, studyGroupsResource } from '@/lib/developer-api/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,5 +16,6 @@ export function GET() {
     token_endpoint_auth_methods_supported: ['none'],
     revocation_endpoint_auth_methods_supported: ['none'],
     scopes_supported: [scope],
+    protected_resources: [studyGroupsResource()],
   });
 }

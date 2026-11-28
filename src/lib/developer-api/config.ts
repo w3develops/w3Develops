@@ -5,6 +5,8 @@ export const clientId = 'w3develops-cli';
 export const scope = 'directory:read';
 export const resourcePath = '/api/developer/v1';
 export const metadataPath = '/.well-known/oauth-protected-resource' + resourcePath;
+export const studyGroupsPath = resourcePath + '/study-groups';
+export const studyGroupsMetadataPath = metadataPath + '/study-groups';
 export const consentPath = '/developer/access';
 export const interactionCookie = '__Host-w3-developer-interaction';
 export const interactionLifetime = 300;
@@ -29,6 +31,10 @@ export function issuer() {
 }
 
 export const resource = () => issuer() + resourcePath;
+export const studyGroupsResource = () => issuer() + studyGroupsPath;
+// Both exact identifiers refer to the same read-only endpoint. Persist the
+// existing identifier so approved grants and previously issued tokens still work.
+export const isDirectoryResource = (target: string) => target === resource() || target === studyGroupsResource();
 export const privateHeaders = {
   'Cache-Control': 'private, no-store',
   'Referrer-Policy': 'no-referrer',

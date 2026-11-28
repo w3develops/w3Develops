@@ -1,4 +1,4 @@
-import { clientId, interactionLifetime, isLoopbackRedirect, newSecret, resource, scope, secretPattern, singleValues } from './config';
+import { clientId, interactionLifetime, isDirectoryResource, isLoopbackRedirect, newSecret, scope, secretPattern, singleValues } from './config';
 
 const authorizationFields = [
   'client_id', 'resource', 'scope', 'response_type', 'redirect_uri', 'state', 'code_challenge', 'code_challenge_method',
@@ -7,7 +7,7 @@ type Authorization = Record<(typeof authorizationFields)[number], string>;
 type Interaction = { authorization: Authorization; nonce: string; expires: number };
 
 function validAuthorization(value: Record<string, string>): value is Authorization {
-  return authorizationFields.every(field => typeof value[field] === 'string') && value.client_id === clientId && value.resource === resource() && value.scope === scope &&
+  return authorizationFields.every(field => typeof value[field] === 'string') && value.client_id === clientId && isDirectoryResource(value.resource) && value.scope === scope &&
     value.response_type === 'code' && isLoopbackRedirect(value.redirect_uri) &&
     /^[A-Za-z0-9._~-]{32,128}$/.test(value.state) &&
     secretPattern.test(value.code_challenge) && value.code_challenge_method === 'S256';

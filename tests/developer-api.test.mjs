@@ -86,9 +86,14 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
   const authorizationServer = await (await fetch(origin + '/.well-known/oauth-authorization-server')).json();
   assert.equal(authorizationServer.issuer, origin);
   assert.deepEqual(authorizationServer.code_challenge_methods_supported, ['S256']);
+  assert.deepEqual(authorizationServer.protected_resources, [resourcePath]);
   const challenge = await fetch(resourcePath);
   assert.equal(challenge.status, 401);
-  assert.match(challenge.headers.get('WWW-Authenticate'), /resource_metadata/);
+  const metadataUrl = origin + '/.well-known/oauth-protected-resource/api/developer/v1/study-groups';
+  assert.ok(challenge.headers.get('WWW-Authenticate')?.includes(`resource_metadata="${metadataUrl}"`));
+  const metadata = await fetch(metadataUrl);
+  assert.equal(metadata.status, 200);
+  assert.equal((await metadata.json()).resource, resourcePath);
   assert.equal((await fetch(origin + '/.well-known/openid-configuration')).status, 404);
   assert.equal((await fetch(resourcePath, { headers: { Authorization: 'Bearer ' + memberToken } })).status, 401);
 
@@ -174,6 +179,12 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
   const page = await good.json();
   assert.deepEqual(page.items, [{ id: 'publicTest', title: 'Approved test title', summary: 'Approved public test summary',
     url: 'https://w3develops.org/studygroups/publicTest' }]);
+  const canonical = parameters();
+  canonical.query.set('resource', resourcePath);
+  const canonicalCode = await approve(canonical);
+  const canonicalExchange = await tokenRequest(canonicalCode, canonical.verifier, { resource: resourcePath });
+  assert.equal(canonicalExchange.status, 200);
+  assert.equal((await query((await canonicalExchange.json()).access_token)).status, 200);
 
   const cli = spawn(process.execPath, ['scripts/developer-cli.mjs'], { env: { ...env, DEVELOPER_API_NO_OPEN: 'true' } });
   t.after(() => { if (cli.exitCode === null) cli.kill(); });
