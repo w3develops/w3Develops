@@ -18,6 +18,16 @@ env:
     availability:
       - RUNTIME
 
+  # Members can request access. Issuance still requires a maintainer grant.
+  - variable: DEVELOPER_API_ENABLED
+    value: "true"
+    availability:
+      - RUNTIME
+  - variable: DEVELOPER_API_DISCOVERY_ENABLED
+    value: "false"
+    availability:
+      - RUNTIME
+
 # Secrets from Google Cloud Secret Manager.
 # App Hosting will automatically fetch these values and provide them as environment variables.
 secrets:
