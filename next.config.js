@@ -7,6 +7,23 @@
 // The same address is in src/lib/onion.ts.
 const ONION_HOST = 'byexy3vcngbhih4hbp4ssfefum2liaegw4hn4mm3q5apetxtgz4bq2yd.onion';
 
+// Account and form screens can return a signed-out shell before Firebase
+// initializes. Tell crawlers to exclude those URLs, including login variants.
+const NON_INDEXABLE_ROUTES = [
+  '/account/:path*',
+  '/login',
+  '/signup',
+  '/security',
+  '/profile/edit',
+  '/careers/apply/:roleId',
+  '/book-clubs/create',
+  '/competitions/create',
+  '/groupprojects/create',
+  '/job-board/create',
+  '/meetups/create',
+  '/studygroups/create',
+];
+
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://apis.google.com https://www.googletagmanager.com",
@@ -75,7 +92,10 @@ const nextConfig = {
     }, {
       source: '/.well-known/:catalog(ard|ai-catalog).json',
       headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }],
-    }, {
+    }, ...NON_INDEXABLE_ROUTES.map(source => ({
+      source,
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+    })), {
       source: '/developer/access',
       headers: [
         { key: 'Cache-Control', value: 'private, no-store' },
