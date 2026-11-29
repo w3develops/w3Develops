@@ -53,8 +53,11 @@ const getEditionBrief = unstable_cache(
 // Shown while Jev or the feeds are failing
 let lastBrief: NewsBrief | null = null;
 
-// Share a cold edition load between overlapping page and API requests in this instance.
-const inFlightBriefs = new Map<string, Promise<NewsBrief>>();
+// Next can bundle the page and API separately. Share in-flight loads across both in this process.
+const briefRuntime = globalThis as typeof globalThis & {
+  w3DevelopsInFlightNewsBriefs?: Map<string, Promise<NewsBrief>>;
+};
+const inFlightBriefs = briefRuntime.w3DevelopsInFlightNewsBriefs ??= new Map();
 
 function loadEditionBrief(editionId: string) {
   const pending = inFlightBriefs.get(editionId);
