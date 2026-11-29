@@ -1,5 +1,6 @@
 import { Sparkles, ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from 'react';
 import { Button } from "@/components/ui/button";
 import AiNewsSummary from '@/components/AiNewsSummary';
 import type { Metadata } from 'next';
@@ -11,8 +12,12 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = pageMetadata('/news/ai-community-brief');
 
-export default async function AiCommunityBriefPage() {
+async function BriefContent() {
     const { data: brief } = await loadNewsBrief();
+    return <AiNewsSummary initialBrief={brief} />;
+}
+
+export default function AiCommunityBriefPage() {
     return (
         <div className="max-w-4xl mx-auto p-4 md:p-10 space-y-8">
             <div className="flex items-center gap-4">
@@ -39,7 +44,13 @@ export default async function AiCommunityBriefPage() {
             </div>
 
             <div className="pt-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                <AiNewsSummary initialBrief={brief} />
+                <Suspense fallback={
+                    <p role="status" className="py-8 text-center text-muted-foreground">
+                        Loading the latest headlines…
+                    </p>
+                }>
+                    <BriefContent />
+                </Suspense>
             </div>
 
             <footer className="pt-12 text-center border-t border-muted">

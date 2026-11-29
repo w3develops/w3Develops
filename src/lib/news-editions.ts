@@ -53,11 +53,22 @@ const getEditionBrief = unstable_cache(
 // Shown while Jev or the feeds are failing
 let lastBrief: NewsBrief | null = null;
 
+// Share a cold edition load between overlapping page and API requests in this instance.
+const inFlightBriefs = new Map<string, Promise<NewsBrief>>();
+
+function loadEditionBrief(editionId: string) {
+  const pending = inFlightBriefs.get(editionId);
+  if (pending) return pending;
+  const refresh = getEditionBrief(editionId).finally(() => inFlightBriefs.delete(editionId));
+  inFlightBriefs.set(editionId, refresh);
+  return refresh;
+}
+
 /** This edition's briefing, an older one while a refresh fails, or null if there's none at all */
 export async function loadNewsBrief(): Promise<EditionResult<NewsBrief | null>> {
   const edition = currentNewsEdition();
   try {
-    const brief = await getEditionBrief(edition.id);
+    const brief = await loadEditionBrief(edition.id);
     lastBrief = brief;
     return { edition, data: brief, current: true };
   } catch (error) {
