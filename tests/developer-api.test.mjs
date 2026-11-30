@@ -55,6 +55,10 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
   };
   const disabledPort = String(Number(localPort) + 1);
   const disabled = await startServer(disabledPort, 'false');
+  const catalogPath = '/.well-known/api-catalog';
+  const disabledCatalog = await (await fetch('http://127.0.0.1:' + disabledPort + catalogPath)).json();
+  assert.equal(disabledCatalog.linkset.length, 1);
+  assert.match(disabledCatalog.linkset[0].anchor, /\/api\/v1\/resources$/);
   for (const path of ['/oauth/authorize', '/api/developer/v1/study-groups', '/.well-known/oauth-authorization-server']) {
     assert.equal((await fetch('http://127.0.0.1:' + disabledPort + path)).status, 404, path);
   }
@@ -94,6 +98,17 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
   const metadata = await fetch(metadataUrl);
   assert.equal(metadata.status, 200);
   assert.equal((await metadata.json()).resource, resourcePath);
+  const catalog = await fetch(origin + catalogPath);
+  assert.match(catalog.headers.get('Content-Type'), /^application\/linkset\+json/);
+  assert.match(catalog.headers.get('Cache-Control'), /no-store/);
+  const { linkset } = await catalog.json();
+  assert.deepEqual(linkset[0], disabledCatalog.linkset[0]);
+  assert.deepEqual(linkset[1], {
+    anchor: resourcePath,
+    'service-desc': [{ href: resource + '/openapi.json', type: 'application/json' }],
+    'service-doc': [{ href: origin + '/auth.md', type: 'text/markdown' }],
+    'service-meta': [{ href: metadataUrl, type: 'application/json' }],
+  });
   assert.equal((await fetch(origin + '/.well-known/openid-configuration')).status, 404);
   assert.equal((await fetch(resourcePath, { headers: { Authorization: 'Bearer ' + memberToken } })).status, 401);
 
