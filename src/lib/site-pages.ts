@@ -67,6 +67,11 @@ export const SITE_PAGES = {
     description: 'Guides to using w3Develops (study groups, projects, the community feed, events and safety) and docs for contributors.',
     section: 'Learn and build together',
   },
+  '/developers': {
+    title: 'Developers',
+    description: 'Public APIs and agent tools for discovering w3Develops learning resources, plus a separate guide to the protected study-group API.',
+    section: 'Get involved',
+  },
   '/project-ideas': {
     title: 'Project Ideas',
     description: 'Coding project ideas for beginners to advanced developers, by track: frontend, backend, full stack, DevOps, data and mobile. Build one solo or with a team.',
