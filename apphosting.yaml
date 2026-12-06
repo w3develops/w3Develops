@@ -12,6 +12,13 @@ runConfig:
 # there, so the two don't disagree.
 #
 env:
+  # Next.js generates CSP response headers during the build.
+  - variable: CSP_ENFORCE
+    value: "true"
+    availability:
+      - BUILD
+      - RUNTIME
+
   # Google OAuth subject (numeric service account ID) of onMemberPostWritten.
   - variable: FEED_REVALIDATION_SERVICE_ACCOUNT_SUBJECT
     value: "112493801283000435205"
