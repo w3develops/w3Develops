@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return itemMetadata(item, {
     path: `/studygroups/${groupId}`,
     name: item?.name as string | undefined,
-    fallbackDescription: 'A free remote coding study group on w3Develops.',
+    fallbackDescription: 'A free remote tech study group on w3Develops.',
     kindLabel: 'Study Group',
   });
 }
