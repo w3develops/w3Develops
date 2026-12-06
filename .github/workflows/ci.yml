@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+# CI only reads the code
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest

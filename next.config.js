@@ -40,6 +40,8 @@ const CONTENT_SECURITY_POLICY_DIRECTIVES = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Don't announce the framework in every response's X-Powered-By header
+  poweredByHeader: false,
   images: {
     remotePatterns: [
       {
