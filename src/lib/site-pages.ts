@@ -7,9 +7,9 @@ import type { Metadata } from 'next';
 export const SITE_URL = 'https://w3develops.org';
 export const SITE_NAME = 'w3Develops';
 
-export const HOME_TITLE = 'w3Develops: Free Remote Coding Study Groups, Projects & Mentorship';
+export const HOME_TITLE = 'w3Develops: Free Remote Tech Study Groups, Projects & Mentorship';
 export const HOME_DESCRIPTION =
-  'A free, global developer community. Join remote coding study groups and team projects, find a mentor or pair programming partner, and build a real portfolio.';
+  'A free, global developer community. Join remote tech study groups and team projects, find a mentor or pair programming partner, and build a real portfolio.';
 
 // Shown when a page is shared on Discord, LinkedIn, X and similar
 export const SHARE_IMAGE = { url: '/newheader.jpg', width: 1900, height: 1250, alt: 'w3Develops community' };
@@ -49,7 +49,7 @@ export const SITE_PAGES = {
   },
   '/studygroups': {
     title: 'Study Groups',
-    description: 'Join a free remote coding study group to learn a language, framework or topic with developers worldwide, with regular check-ins to keep you on track.',
+    description: 'Join a free remote tech study group to learn a language, framework or topic with developers worldwide, with regular check-ins to keep you on track.',
     section: 'Learn and build together',
   },
   '/groupprojects': {
