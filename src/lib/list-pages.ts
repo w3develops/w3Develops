@@ -14,12 +14,13 @@ const ONE_HOUR_IN_MS = 60 * 60 * 1000;
  */
 export async function getInitialGroups(kind: GroupKind) {
   const config = GROUP_KINDS[kind];
-  const cutoff = Math.floor((Date.now() - JOIN_WINDOW_MS) / ONE_HOUR_IN_MS) * ONE_HOUR_IN_MS;
+  const asOf = Date.now();
+  const cutoff = Math.floor((asOf - JOIN_WINDOW_MS) / ONE_HOUR_IN_MS) * ONE_HOUR_IN_MS;
   const [newGroups, inProgress] = await Promise.all([
     getPublicList({ collection: config.collection, orderBy: 'createdAt', direction: 'desc', limit: 25, after: { field: 'createdAt', op: '>', millis: cutoff } }),
     getPublicList({ collection: config.collection, orderBy: 'createdAt', direction: 'desc', limit: 50, after: { field: 'createdAt', op: '<=', millis: cutoff } }),
   ]);
-  return newGroups && inProgress ? { newGroups, inProgress } : null;
+  return newGroups && inProgress ? { newGroups, inProgress, asOf } : null;
 }
 
 /** Upcoming and past meetups, as of a few minutes ago */

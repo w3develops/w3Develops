@@ -1,4 +1,5 @@
 import { discoveryEnabled, issuer, json, resource, scope } from '@/lib/developer-api/config';
+import { STUDY_GROUP_JOIN_STATUSES } from '@/lib/groups';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,8 +20,12 @@ export function GET() {
         responses: {
           200: { description: 'A page of summaries', content: {
             'application/json': { schema: { type: 'object', required: ['items', 'nextCursor'], properties: {
-              items: { type: 'array', items: { type: 'object', required: ['id', 'title', 'summary', 'url'], properties: {
+              items: { type: 'array', items: { type: 'object', required: ['id', 'title', 'summary', 'url', 'joinStatus'], properties: {
                 id: { type: 'string' }, title: { type: 'string' }, summary: { type: 'string' }, url: { type: 'string', format: 'uri' },
+                joinStatus: {
+                  type: 'string', enum: STUDY_GROUP_JOIN_STATUSES,
+                  description: 'Current group availability. Member sign-in and verification still apply. An unknown status does not imply availability.',
+                },
               } } },
               nextCursor: { type: ['string', 'null'] },
             } } },

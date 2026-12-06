@@ -3,7 +3,8 @@
 
 import { Suspense, useMemo, useState } from 'react';
 import { useNow } from '@/lib/hooks/useClientValues';
-import { isNew as isGroupNew } from '@/lib/groups';
+import { MAX_MEMBERS, isNew as isGroupNew, isPublicStudyGroup, studyGroupJoinStatus } from '@/lib/groups';
+import { StudyGroupAvailabilityBadge } from '@/components/groups/StudyGroupAvailability';
 import { useSearchParams } from 'next/navigation';
 import { useCollection, useFirestore } from '@/firebase';
 import { collection, query, where, orderBy, limit, Query, DocumentData } from 'firebase/firestore';
@@ -105,8 +106,7 @@ function SearchResults() {
 
   const filteredGroups = useMemo(() => {
     if (!groups) return [];
-    if (!topicFilter) return groups;
-    return groups.filter(group => group.topic === topicFilter);
+    return groups.filter(group => isPublicStudyGroup(group) && (!topicFilter || group.topic === topicFilter));
   }, [groups, topicFilter]);
 
   const filteredBookClubs = useMemo(() => {
@@ -207,7 +207,10 @@ function SearchResults() {
                                 <CardContent className="space-y-4 flex-grow flex flex-col justify-between">
                                     <p className="text-sm text-muted-foreground h-10 overflow-hidden">{group.description}</p>
                                     <div className="flex flex-col text-sm text-muted-foreground gap-2">
-                                        <div className="flex items-center"><Users className="w-4 h-4 mr-2" />{group.memberIds.length} / 25 Members</div>
+                                        <div><StudyGroupAvailabilityBadge status={studyGroupJoinStatus(group, now)} /></div>
+                                        {Array.isArray(group.memberIds) && (
+                                            <div className="flex items-center"><Users className="w-4 h-4 mr-2" />{group.memberIds.length} / {MAX_MEMBERS} Members</div>
+                                        )}
                                         <Badge variant="outline" className="w-fit">{group.commitment}</Badge>
                                         <div className="flex items-center"><CalendarDays className="w-4 h-4 mr-2" /> Created: {formatTimestamp(group.createdAt)}</div>
                                     </div>

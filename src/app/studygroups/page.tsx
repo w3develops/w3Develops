@@ -9,5 +9,6 @@ export const revalidate = 300;
 export const metadata: Metadata = pageMetadata('/studygroups');
 
 export default async function Page() {
-  return <GroupListPage kind="studyGroup" initial={await getInitialGroups('studyGroup')} />;
+  const initial = await getInitialGroups('studyGroup');
+  return <GroupListPage kind="studyGroup" initial={initial} initialNow={initial?.asOf} />;
 }

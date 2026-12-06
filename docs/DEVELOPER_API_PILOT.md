@@ -12,6 +12,8 @@ Deploy the Firestore rules for the approved source alongside the website release
 
 Production App Hosting enables both flags after verification of the CLI pilot. Clients can discover the OAuth issuer at `/.well-known/oauth-authorization-server` and read the API contract at `/api/developer/v1/openapi.json`. The canonical study-group endpoint returns `401` to unauthenticated requests and advertises its matching RFC 9728 metadata at `/.well-known/oauth-protected-resource/api/developer/v1/study-groups`. The original API base remains an accepted identifier for installed CLI versions. The w3Develops CLI is the registered OAuth client, and token issuance still requires member consent and a maintainer grant.
 
+Directory entries include `joinStatus`. Use `accepting` to direct a visitor to the group page to sign in and join, `not_accepting` to suggest another group, and `unknown` when the group’s availability can’t be determined. The site checks member eligibility and available seats again when someone joins.
+
 An eligible member signs into `/developer/access` and submits a use case. Run the maintainer commands in an authorized terminal using Application Default Credentials for the existing Firebase project. The maintainer label records the operator's name and the actual access boundary is Cloud IAM. Treat requests and UIDs as private operational data.
 
 ```sh

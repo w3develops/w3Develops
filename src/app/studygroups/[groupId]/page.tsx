@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { groupId } = await params;
-  const { item, missing } = await getPublicItemOrMissing('studyGroups', groupId);
+  const { item, missing, asOf } = await getPublicItemOrMissing('studyGroups', groupId);
   // A real 404 for ones that don't exist, so search engines drop them
   if (missing) notFound();
-  return <GroupDashboard kind="studyGroup" groupId={groupId} initialGroup={item ?? undefined} />;
+  return <GroupDashboard kind="studyGroup" groupId={groupId} initialGroup={item ?? undefined} initialNow={asOf} />;
 }

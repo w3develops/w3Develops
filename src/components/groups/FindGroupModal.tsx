@@ -10,10 +10,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { topics } from '@/lib/constants';
-import { useJoinWindowStart } from '@/lib/hooks/useClientValues';
+import { useJoinWindowStart, useNow } from '@/lib/hooks/useClientValues';
 import { JOIN_WINDOW_MS } from '@/lib/constants';
 import { Group } from '@/lib/types';
-import { GROUP_KINDS, GroupKind, MAX_MEMBERS, commitmentLabel, isFull, isOpenToJoin } from '@/lib/groups';
+import { GROUP_KINDS, GroupKind, MAX_MEMBERS, commitmentLabel, isFull, isOpenToJoin, studyGroupJoinStatus } from '@/lib/groups';
 import JoinButton from '@/components/JoinButton';
 import GroupSchedule from './GroupSchedule';
 
@@ -29,6 +29,7 @@ export default function FindGroupModal({ kind, isOpen, onClose }: { kind: GroupK
   const [topic, setTopic] = useState(ANY_TOPIC);
 
   const windowStart = useJoinWindowStart();
+  const now = useNow();
   const openGroupsQuery = useMemo(() => {
     if (!isOpen || windowStart === null) return null;
     return query(collection(firestore, config.collection), where('createdAt', '>', Timestamp.fromMillis(windowStart)), orderBy('createdAt', 'desc')) as Query<Group>;
@@ -54,11 +55,13 @@ export default function FindGroupModal({ kind, isOpen, onClose }: { kind: GroupK
   const openGroups = useMemo(() => {
     const byId = new Map<string, Group>();
     for (const g of [...(newGroups || []), ...(upcomingGroups || []), ...(anytimeGroups || [])]) byId.set(g.id, g);
-    return [...byId.values()].filter(isOpenToJoin);
-  }, [newGroups, upcomingGroups, anytimeGroups]);
+    return [...byId.values()].filter(group => kind === 'studyGroup'
+      ? studyGroupJoinStatus(group, now) === 'accepting'
+      : isOpenToJoin(group) && !isFull(group));
+  }, [newGroups, upcomingGroups, anytimeGroups, kind, now]);
 
   const matches = useMemo(() => openGroups.filter(g =>
-    !isFull(g) && (!user || !g.memberIds.includes(user.uid)) && (topic === ANY_TOPIC || g.topic === topic)
+    (!user || !g.memberIds.includes(user.uid)) && (topic === ANY_TOPIC || g.topic === topic)
   ), [openGroups, user, topic]);
 
   const handleJoined = (id: string) => {

@@ -4,6 +4,7 @@ import { unstable_cache } from 'next/cache';
 import type { Timestamp } from 'firebase/firestore';
 import { readDoc, readList } from '@/lib/server-db';
 import { toPlain } from '@/firebase/firestore/plain';
+import { isPublicStudyGroup } from '@/lib/groups';
 import { SITE_NAME, sharePreview } from '@/lib/site-pages';
 
 // Study groups, projects, meetups and the like are public, so their pages are
@@ -36,7 +37,7 @@ class ItemNotFound extends Error {}
 const fetchItem = unstable_cache(
   async (collectionName: PublicCollection, id: string) => {
     const item = await readDoc(collectionName, id);
-    if (!item) throw new ItemNotFound();
+    if (!item || (collectionName === 'studyGroups' && !isPublicStudyGroup(item.data))) throw new ItemNotFound();
     return toPlain({ ...item.data, id: item.id }) as Record<string, unknown>;
   },
   ['public-item'],
@@ -59,9 +60,14 @@ export async function getPublicItem(collectionName: PublicCollection, id: string
  * gives item null but missing false, so the page still renders and the
  * browser loads the item itself.
  */
-export async function getPublicItemOrMissing(collectionName: PublicCollection, id: string): Promise<{ item: Record<string, unknown> | null; missing: boolean }> {
+export async function getPublicItemOrMissing(collectionName: PublicCollection, id: string): Promise<{
+  item: Record<string, unknown> | null;
+  missing: boolean;
+  asOf?: number;
+}> {
   try {
-    return { item: await fetchItem(collectionName, id), missing: false };
+    const item = await fetchItem(collectionName, id);
+    return { item, missing: false, asOf: Date.now() };
   } catch (error) {
     if (error instanceof ItemNotFound) return { item: null, missing: true };
     console.warn(`Could not read ${collectionName}/${id} on the server:`, error);
@@ -156,7 +162,9 @@ async function readPublicList(list: PublicListQuery) {
     orderBy: { field: list.orderBy, direction: list.direction },
     limit: list.limit,
   });
-  return docs.map(item => toPlain({ ...item.data, id: item.id }));
+  return docs
+    .filter(item => list.collection !== 'studyGroups' || isPublicStudyGroup(item.data))
+    .map(item => toPlain({ ...item.data, id: item.id }));
 }
 
 const fetchList = unstable_cache(readPublicList, ['public-list'], { revalidate: ITEM_CACHE_SECONDS });
@@ -249,6 +257,7 @@ export const listPublicItemPages = unstable_cache(
         const items = await readList({ collection: collectionName, limit: SITEMAP_LIMIT_PER_COLLECTION });
         for (const item of items) {
           const data = item.data;
+          if (collectionName === 'studyGroups' && !isPublicStudyGroup(data)) continue;
           const changed = (data.updatedAt ?? data.createdAt) as Timestamp | undefined;
           pages.push({
             path: `${basePath}/${item.id}`,

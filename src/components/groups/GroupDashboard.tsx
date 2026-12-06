@@ -19,13 +19,17 @@ import { formatTimestamp } from '@/lib/utils';
 import { Group } from '@/lib/types';
 import JoinTimeLeft from '@/components/groups/JoinTimeLeft';
 import AddToCalendarButton from '@/components/groups/AddToCalendarButton';
-import { GROUP_KINDS, GroupKind, commitmentLabel, isNew, isOpenToJoin } from '@/lib/groups';
+import { GROUP_KINDS, GroupKind, commitmentLabel, isNew, isOpenToJoin, isPublicStudyGroup, studyGroupJoinStatus } from '@/lib/groups';
+import { useNow } from '@/lib/hooks/useClientValues';
 import { timeZoneLabel } from '@/lib/timezones';
 import GroupSchedule from './GroupSchedule';
+import StudyGroupAvailability from './StudyGroupAvailability';
 import ZonedText from '@/components/ZonedText';
 import ModeratorItemControls from '@/components/moderation/ModeratorItemControls';
 
-export default function GroupDashboard({ kind, groupId, initialGroup }: { kind: GroupKind; groupId: string; initialGroup?: unknown }) {
+export default function GroupDashboard({ kind, groupId, initialGroup, initialNow }: {
+  kind: GroupKind; groupId: string; initialGroup?: unknown; initialNow?: number;
+}) {
   const config = GROUP_KINDS[kind];
   const { user } = useUser();
   const firestore = useFirestore();
@@ -33,16 +37,21 @@ export default function GroupDashboard({ kind, groupId, initialGroup }: { kind: 
   const { toast } = useToast();
   const [confirming, setConfirming] = useState<'leave' | 'delete' | null>(null);
   const [isWorking, setIsWorking] = useState(false);
+  const now = useNow() ?? initialNow ?? null;
 
   const groupRef = useMemo(() => doc(firestore, config.collection, groupId) as DocumentReference<Group>, [firestore, config.collection, groupId]);
   const { data: group, isLoading, error } = useDoc<Group>(groupRef, initialGroup);
 
   if (isLoading) return <div className="text-center py-10 p-4 md:p-10">Loading...</div>;
   if (error) return <div className="text-center py-10 text-destructive p-4 md:p-10">Error loading this {config.noun}.</div>;
-  if (!group) return <div className="text-center py-10 p-4 md:p-10">This {config.noun} doesn&apos;t exist or was deleted.</div>;
+  if (!group || (kind === 'studyGroup' && !isPublicStudyGroup(group))) {
+    return <div className="text-center py-10 p-4 md:p-10">This {config.noun} isn&apos;t available.</div>;
+  }
 
+  const memberIds = Array.isArray(group.memberIds) ? group.memberIds : [];
+  const joinStatus = kind === 'studyGroup' ? studyGroupJoinStatus(group, now) : null;
   const isCreator = user?.uid === group.creatorId;
-  const isMember = !!user && group.memberIds.includes(user.uid);
+  const isMember = !!user && memberIds.includes(user.uid);
 
   const leave = async () => {
     if (!user) return;
@@ -92,7 +101,8 @@ export default function GroupDashboard({ kind, groupId, initialGroup }: { kind: 
               {isNew(group) ? <Badge>New</Badge> : <Badge variant="secondary">In Progress</Badge>}
             </div>
             <CardDescription>{group.description}</CardDescription>
-            <JoinTimeLeft group={group} />
+            {joinStatus && <StudyGroupAvailability groupId={group.id} status={joinStatus} onDetailPage />}
+            {(!joinStatus || joinStatus === 'accepting') && <JoinTimeLeft group={group} />}
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
             {!isMember && <JoinButton kind={kind} item={group} onJoinSuccess={() => {}} />}
@@ -127,15 +137,15 @@ export default function GroupDashboard({ kind, groupId, initialGroup }: { kind: 
         </CardContent>
       </Card>
 
-      <TaskList parentId={groupId} collectionPath={config.collection} memberIds={group.memberIds} />
-      <CheckInSystem parentId={groupId} collectionPath={config.collection} memberIds={group.memberIds} />
+      <TaskList parentId={groupId} collectionPath={config.collection} memberIds={memberIds} />
+      <CheckInSystem parentId={groupId} collectionPath={config.collection} memberIds={memberIds} />
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Users className="w-5 h-5" />Members ({group.memberIds.length})</CardTitle>
+          <CardTitle className="flex items-center gap-2"><Users className="w-5 h-5" />Members{Array.isArray(group.memberIds) && ` (${memberIds.length})`}</CardTitle>
         </CardHeader>
         <CardContent>
-          <MemberList memberIds={group.memberIds} />
+          <MemberList memberIds={memberIds} />
         </CardContent>
       </Card>
 

@@ -10,13 +10,14 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { formatTimestamp } from '@/lib/utils';
-import { useJoinWindowStart } from '@/lib/hooks/useClientValues';
+import { useJoinWindowStart, useNow } from '@/lib/hooks/useClientValues';
 import JoinTimeLeft from '@/components/groups/JoinTimeLeft';
 import { Group } from '@/lib/types';
-import { GROUP_KINDS, GroupKind, MAX_MEMBERS, commitmentLabel, isNew, isOpenToJoin } from '@/lib/groups';
+import { GROUP_KINDS, GroupKind, MAX_MEMBERS, commitmentLabel, isNew, isOpenToJoin, isPublicStudyGroup, studyGroupJoinStatus } from '@/lib/groups';
 import JoinButton from '@/components/JoinButton';
 import FindGroupModal from './FindGroupModal';
 import GroupSchedule from './GroupSchedule';
+import StudyGroupAvailability from './StudyGroupAvailability';
 import ZonedText from '@/components/ZonedText';
 
 function GroupCardSkeleton() {
@@ -35,9 +36,10 @@ function GroupCardSkeleton() {
   );
 }
 
-function GroupCard({ kind, group }: { kind: GroupKind; group: Group }) {
+function GroupCard({ kind, group, now }: { kind: GroupKind; group: Group; now: number | null }) {
   const config = GROUP_KINDS[kind];
-  const open = isOpenToJoin(group);
+  const joinStatus = kind === 'studyGroup' ? studyGroupJoinStatus(group, now) : null;
+  const open = joinStatus ? joinStatus === 'accepting' : isOpenToJoin(group);
   return (
     <Card className="flex flex-col">
       <CardHeader>
@@ -53,8 +55,11 @@ function GroupCard({ kind, group }: { kind: GroupKind; group: Group }) {
         <div>
           <p className="text-sm text-muted-foreground mb-4 h-10 overflow-hidden">{group.description}</p>
           <div className="flex flex-col text-sm text-muted-foreground gap-2">
-            <JoinTimeLeft group={group} />
-            <div className="flex items-center"><Users className="w-4 h-4 mr-2" /> {group.memberIds.length} / {MAX_MEMBERS} Members</div>
+            {joinStatus && <StudyGroupAvailability groupId={group.id} status={joinStatus} />}
+            {(!joinStatus || open) && <JoinTimeLeft group={group} />}
+            {Array.isArray(group.memberIds) && (
+              <div className="flex items-center"><Users className="w-4 h-4 mr-2" /> {group.memberIds.length} / {MAX_MEMBERS} Members</div>
+            )}
             <GroupSchedule group={group} />
             {commitmentLabel(group) && <Badge variant="outline" className="w-fit">{commitmentLabel(group)}</Badge>}
             <div className="flex items-center"><CalendarDays className="w-4 h-4 mr-2" /> Created: <ZonedText render={tz => formatTimestamp(group.createdAt, false, tz)} /></div>
@@ -77,7 +82,11 @@ function GroupCard({ kind, group }: { kind: GroupKind; group: Group }) {
  * A list of study groups, group projects or book clubs. `initial` is the
  * server's copy (see src/lib/list-pages.ts), shown until the live lists load.
  */
-export default function GroupListPage({ kind, initial }: { kind: GroupKind; initial?: { newGroups: unknown[]; inProgress: unknown[] } | null }) {
+export default function GroupListPage({ kind, initial, initialNow }: {
+  kind: GroupKind;
+  initial?: { newGroups: unknown[]; inProgress: unknown[] } | null;
+  initialNow?: number;
+}) {
   const config = GROUP_KINDS[kind];
   const firestore = useFirestore();
   const { user } = useUser();
@@ -86,6 +95,7 @@ export default function GroupListPage({ kind, initial }: { kind: GroupKind; init
 
   // Recent groups and older ones; unknown until the page runs in the browser
   const windowStart = useJoinWindowStart();
+  const now = useNow() ?? initialNow ?? null;
   const newQuery = useMemo(() => windowStart === null ? null : query(
     collection(firestore, config.collection), where('createdAt', '>', Timestamp.fromMillis(windowStart)), orderBy('createdAt', 'desc'), limit(25)
   ) as Query<Group>, [firestore, config.collection, windowStart]);
@@ -101,7 +111,8 @@ export default function GroupListPage({ kind, initial }: { kind: GroupKind; init
   const matches = (g: Group) => !term || g.name_lowercase.includes(term) || g.topic.toLowerCase().includes(term);
   // "New" means not started yet: a group with a later start date stays new
   // past the usual two weeks, and one with an early start date moves on sooner
-  const all = [...(newGroups ?? []), ...(inProgressGroups ?? [])];
+  const all = [...(newGroups ?? []), ...(inProgressGroups ?? [])]
+    .filter(group => kind !== 'studyGroup' || isPublicStudyGroup(group));
   const loaded = !!newGroups || !!inProgressGroups;
   const sections = [
     { title: 'New', groups: loaded ? all.filter(g => isNew(g)).filter(matches) : undefined, empty: `No new ${config.plural.toLowerCase()} at this time.` },
@@ -149,7 +160,7 @@ export default function GroupListPage({ kind, initial }: { kind: GroupKind; init
               </div>
             ) : section.groups?.length ? (
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {section.groups.map(group => <GroupCard key={group.id} kind={kind} group={group} />)}
+                {section.groups.map(group => <GroupCard key={group.id} kind={kind} group={group} now={now} />)}
               </div>
             ) : (
               <p className="text-muted-foreground">{term ? 'Nothing matches that search.' : section.empty}</p>

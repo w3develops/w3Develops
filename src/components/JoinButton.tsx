@@ -9,8 +9,9 @@ import Link from 'next/link';
 import { PlusCircle } from 'lucide-react';
 import { Group } from '@/lib/types';
 import { useRouter } from 'next/navigation';
-import { GROUP_KINDS, GroupKind, isFull, isOpenToJoin } from '@/lib/groups';
+import { GROUP_KINDS, GroupKind, isFull, isOpenToJoin, studyGroupJoinStatus } from '@/lib/groups';
 import { useVerifiedGuard } from '@/lib/hooks/useVerifiedGuard';
+import { useNow } from '@/lib/hooks/useClientValues';
 
 export type JoinKind = GroupKind;
 
@@ -25,9 +26,10 @@ export default function JoinButton({ kind, item, onJoinSuccess }: {
     const router = useRouter();
     const ensureVerified = useVerifiedGuard();
     const [isJoining, setIsJoining] = useState(false);
+    const now = useNow();
     const config = GROUP_KINDS[kind];
 
-    if (!user) return null;
+    if (!user || !Array.isArray(item.memberIds)) return null;
 
     const itemLink = `${config.path}/${item.id}`;
 
@@ -43,10 +45,10 @@ export default function JoinButton({ kind, item, onJoinSuccess }: {
         return <Button size="sm" disabled>{config.label} Full</Button>;
     }
 
-    const canJoin = isOpenToJoin(item);
+    const canJoin = kind === 'studyGroup' ? studyGroupJoinStatus(item, now) === 'accepting' : isOpenToJoin(item);
 
     const handleJoin = async () => {
-        if (!canJoin) {
+        if (kind === 'studyGroup' ? studyGroupJoinStatus(item, Date.now()) !== 'accepting' : !canJoin) {
             toast({
                 variant: "destructive",
                 title: "Unable to Join",

@@ -184,10 +184,44 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
   assert.equal((await memberAction({ action: 'request', use: 'Test public learning directory' })).status, 201);
   const maintainer = (...args) => exec(process.execPath, ['scripts/developer-access.mjs', ...args], { env });
   await maintainer('approve', uid);
-  await database.collection('studyGroups').doc('publicTest').set({ name: 'Stored title', memberIds: ['private-fixture-marker'] });
-  await database.collection('studyGroups').doc('privateTest').set({ visibility: 'private', name: 'Private marker' });
+  const groupDocs = database.collection('studyGroups');
+  const approvedGroups = database.collection('developerApiGroups');
+  const oneDay = 24 * 60 * 60 * 1000;
+  const beforeJoinWindow = Timestamp.fromMillis(Date.now() - 21 * oneDay);
+  const fixture = {
+    name_lowercase: 'test study group',
+    topic: 'JavaScript',
+    description: 'Test study group',
+    creatorId: 'private-fixture-marker',
+    memberIds: ['private-fixture-marker'],
+    commitmentDays: ['Monday'],
+  };
+  const availabilityCases = [
+    { id: 'closedTest', status: 'not_accepting', label: 'Not accepting members', fields: { createdAt: beforeJoinWindow } },
+    { id: 'fullTest', status: 'not_accepting', label: 'Not accepting members', fields: {
+      createdAt: Timestamp.now(), memberIds: Array.from({ length: 25 }, (_, i) => `member-${i}`),
+    } },
+    { id: 'publicTest', status: 'unknown', label: 'Joining status unavailable', fields: {} },
+    { id: 'upcomingTest', status: 'accepting', label: 'Accepting members', fields: {
+      createdAt: beforeJoinWindow, startDate: Timestamp.fromMillis(Date.now() + oneDay),
+    } },
+  ];
+  for (const { id, fields } of availabilityCases) {
+    await groupDocs.doc(id).set({ ...fixture, name: id, ...fields });
+    await approvedGroups.doc(id).set({ published: true, title: 'Approved test title', summary: 'Approved public test summary' });
+  }
   await maintainer('publish-group', 'publicTest', 'Approved test title', 'Approved public test summary');
-  await database.collection('developerApiGroups').doc('privateTest').set({ published: true, title: 'Private marker', summary: 'Private marker' });
+  await groupDocs.doc('privateTest').set({ ...fixture, visibility: 'private', name: 'Private fixture group', createdAt: Timestamp.now() });
+  await approvedGroups.doc('privateTest').set({ published: true, title: 'Private fixture group', summary: 'Private fixture group' });
+
+  for (const { id, label } of availabilityCases) {
+    const result = await fetch(origin + '/studygroups/' + id);
+    assert.equal(result.status, 200, id);
+    const html = await result.text();
+    assert.ok(html.includes(`>${label}</`), id);
+    if (id === 'upcomingTest') assert.ok(html.includes('/login?redirect=%2Fstudygroups%2FupcomingTest'));
+  }
+  assert.equal((await fetch(origin + '/studygroups/privateTest')).status, 404);
 
   const tokenRequest = (code, verifier, overrides = {}) => fetch(origin + '/oauth/token', {
     method: 'POST',
@@ -224,8 +258,10 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
   assert.equal(good.status, 200);
   assert.match(good.headers.get('Cache-Control'), /no-store/);
   const page = await good.json();
-  assert.deepEqual(page.items, [{ id: 'publicTest', title: 'Approved test title', summary: 'Approved public test summary',
-    url: 'https://w3develops.org/studygroups/publicTest' }]);
+  assert.deepEqual(page.items, availabilityCases.map(({ id, status }) => ({
+    id, title: 'Approved test title', summary: 'Approved public test summary',
+    url: `https://w3develops.org/studygroups/${id}`, joinStatus: status,
+  })));
   const canonical = parameters();
   canonical.query.set('resource', resourcePath);
   const canonicalCode = await approve(canonical);
