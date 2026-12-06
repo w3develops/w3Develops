@@ -7,7 +7,24 @@
 // The same address is in src/lib/onion.ts.
 const ONION_HOST = 'byexy3vcngbhih4hbp4ssfefum2liaegw4hn4mm3q5apetxtgz4bq2yd.onion';
 
-const CONTENT_SECURITY_POLICY = [
+// Account and form screens can return a signed-out shell before Firebase
+// initializes. Tell crawlers to exclude those URLs, including login variants.
+const NON_INDEXABLE_ROUTES = [
+  '/account/:path*',
+  '/login',
+  '/signup',
+  '/security',
+  '/profile/edit',
+  '/careers/apply/:roleId',
+  '/book-clubs/create',
+  '/competitions/create',
+  '/groupprojects/create',
+  '/job-board/create',
+  '/meetups/create',
+  '/studygroups/create',
+];
+
+const CONTENT_SECURITY_POLICY_DIRECTIVES = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://apis.google.com https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
@@ -19,8 +36,7 @@ const CONTENT_SECURITY_POLICY = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'self'",
-].join('; ');
+];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -45,6 +61,12 @@ const nextConfig = {
   // off browser features the site doesn't use. Camera and microphone stay
   // allowed for the site itself.
   async headers() {
+    // Next.js computes these headers at build time. App Hosting opts in
+    // through apphosting.yaml.
+    const enforceCsp = process.env.CSP_ENFORCE === 'true';
+    const cspHeader = enforceCsp ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only';
+    const baseCsp = CONTENT_SECURITY_POLICY_DIRECTIVES.join('; ');
+
     return [{
       source: '/:path*',
       headers: [
@@ -53,10 +75,40 @@ const nextConfig = {
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=(), payment=(), usb=()' },
-        // Report-only for now: browsers log anything this would block in the
-        // console, without blocking it. Once it's quiet, rename the key to
-        // Content-Security-Policy to enforce it.
-        { key: 'Content-Security-Policy-Report-Only', value: CONTENT_SECURITY_POLICY },
+        { key: cspHeader, value: `${baseCsp}; frame-ancestors 'self'` },
+      ],
+    }, {
+      source: '/',
+      headers: [
+        {
+          key: 'Link',
+          value: [
+            '</home.md>; rel="alternate"; type="text/markdown"',
+            '</docs>; rel="service-doc"',
+            '</llms.txt>; rel="describedby"; type="text/plain"',
+            '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
+            '</.well-known/ard.json>; rel="ard"; type="application/json"',
+          ].join(', '),
+        },
+      ],
+    }, {
+      source: '/.well-known/:catalog(ard|ai-catalog).json',
+      headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }],
+    }, ...NON_INDEXABLE_ROUTES.map(source => ({
+      source,
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+    })), {
+      source: '/developer/access',
+      headers: [
+        { key: 'Cache-Control', value: 'private, no-store' },
+        { key: 'Referrer-Policy', value: 'no-referrer' },
+        { key: 'X-Frame-Options', value: 'DENY' },
+        // A later matching Next.js header replaces the general header with
+        // the same name, so keep the full policy when enforcing this route.
+        {
+          key: 'Content-Security-Policy',
+          value: enforceCsp ? `${baseCsp}; frame-ancestors 'none'` : "frame-ancestors 'none'",
+        },
       ],
     }, {
       // Tor Browser offers the site's onion address (issue #345), served by
@@ -65,8 +117,12 @@ const nextConfig = {
       headers: [{ key: 'Onion-Location', value: `http://${ONION_HOST}/:path*` }],
     }];
   },
+  async rewrites() {
+    return [{ source: '/.well-known/ai-catalog.json', destination: '/.well-known/ard.json' }];
+  },
   async redirects() {
     return [
+      { source: '/security.txt', destination: '/.well-known/security.txt', permanent: true },
       { source: '/forum', destination: 'https://discord.gg/ckQ52gA', permanent: false },
       { source: '/forum/:path*', destination: 'https://discord.gg/ckQ52gA', permanent: false },
     ];

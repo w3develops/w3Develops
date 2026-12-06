@@ -53,11 +53,25 @@ const getEditionBrief = unstable_cache(
 // Shown while Jev or the feeds are failing
 let lastBrief: NewsBrief | null = null;
 
+// Next can bundle the page and API separately. Share in-flight loads across both in this process.
+const briefRuntime = globalThis as typeof globalThis & {
+  w3DevelopsInFlightNewsBriefs?: Map<string, Promise<NewsBrief>>;
+};
+const inFlightBriefs = briefRuntime.w3DevelopsInFlightNewsBriefs ??= new Map();
+
+function loadEditionBrief(editionId: string) {
+  const pending = inFlightBriefs.get(editionId);
+  if (pending) return pending;
+  const refresh = getEditionBrief(editionId).finally(() => inFlightBriefs.delete(editionId));
+  inFlightBriefs.set(editionId, refresh);
+  return refresh;
+}
+
 /** This edition's briefing, an older one while a refresh fails, or null if there's none at all */
 export async function loadNewsBrief(): Promise<EditionResult<NewsBrief | null>> {
   const edition = currentNewsEdition();
   try {
-    const brief = await getEditionBrief(edition.id);
+    const brief = await loadEditionBrief(edition.id);
     lastBrief = brief;
     return { edition, data: brief, current: true };
   } catch (error) {

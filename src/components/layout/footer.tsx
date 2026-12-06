@@ -105,6 +105,7 @@ export default function Footer() {
               <Link href="/feedback" className="text-primary hover:underline">Feedback</Link>
               <Link href="/support" className="text-primary hover:underline">Support</Link>
               <Link href="/contribute" className="text-primary hover:underline">Contribute</Link>
+              <Link href="/developers" className="text-primary hover:underline">Developers</Link>
               <Link href="/careers" className="text-primary hover:underline">Careers</Link>
               <Link href="/faq" className="text-primary hover:underline">FAQ</Link>
               <Link href="/code-of-conduct" className="text-primary hover:underline">Code of Conduct</Link>

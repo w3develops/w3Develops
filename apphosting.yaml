@@ -11,6 +11,31 @@ runConfig:
 # priority over this file. Keep JEV_API_KEY in the console too, or remove it
 # there, so the two don't disagree.
 #
+env:
+  # Next.js generates CSP response headers during the build.
+  - variable: CSP_ENFORCE
+    value: "true"
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # Google OAuth subject (numeric service account ID) of onMemberPostWritten.
+  - variable: FEED_REVALIDATION_SERVICE_ACCOUNT_SUBJECT
+    value: "112493801283000435205"
+    availability:
+      - RUNTIME
+
+  # Members can request access. Issuance still requires a maintainer grant.
+  - variable: DEVELOPER_API_ENABLED
+    value: "true"
+    availability:
+      - RUNTIME
+  # Advertise the verified CLI pilot's OAuth and API metadata.
+  - variable: DEVELOPER_API_DISCOVERY_ENABLED
+    value: "true"
+    availability:
+      - RUNTIME
+
 # Secrets from Google Cloud Secret Manager.
 # App Hosting will automatically fetch these values and provide them as environment variables.
 secrets:

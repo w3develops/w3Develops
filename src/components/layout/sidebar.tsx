@@ -29,6 +29,7 @@ const navLinks = [
     { href: "/podcast", label: "Podcast", icon: Podcast },
     { href: "/news", label: "News", icon: Rss },
     { href: "/docs", label: "Docs", icon: BookOpen },
+    { href: "/developers", label: "Developers", icon: Code },
 ];
 
 

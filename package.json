@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test:rules": "firebase emulators:exec --only firestore,storage --project demo-w3develops-rules \"node --test tests/rules/*.test.mjs\""
+    "test:rules": "firebase emulators:exec --only firestore,storage --project demo-w3develops-rules \"node --test tests/rules/*.test.mjs\"",
+    "test:developer-api": "firebase emulators:exec --only auth,firestore --project studio-5652324508-ae238 \"node --test tests/developer-api.test.mjs\""
   },
   "engines": {
     "node": "24.x"
@@ -15,6 +16,8 @@
   "dependencies": {
     "@dnd-kit/core": "^6.1.0",
     "@dnd-kit/sortable": "^8.0.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@node-oauth/oauth2-server": "5.3.1",
     "@radix-ui/react-accordion": "^1.1.2",
     "@radix-ui/react-avatar": "^1.0.4",
     "@radix-ui/react-checkbox": "^1.0.4",
@@ -31,7 +34,8 @@
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
     "firebase": "^12.10.0",
-    "firebase-admin": "^13.10.0",
+    "firebase-admin": "14.5.1",
+    "google-auth-library": "11.3.4",
     "lucide-react": "^0.577.0",
     "next": "16.4.5",
     "react": "^19.3.1",
@@ -39,10 +43,12 @@
     "rss-parser": "^3.13.0",
     "tailwind-merge": "^2.3.0",
     "tailwindcss-animate": "^1.0.7",
-    "vaul": "^1.1.2"
+    "vaul": "^1.1.2",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",
+    "@modelcontextprotocol/client": "2.4.0",
     "@types/node": "^20.14.9",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

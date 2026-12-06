@@ -19,7 +19,12 @@ export default function CommunityArticles({ articles }: { articles: ArticleSumma
     <section aria-labelledby="community-articles-heading" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="community-articles-heading" className="text-xl font-bold font-headline">From the community</h2>
-        <Button asChild size="sm" variant="outline"><Link href="/news/write"><PenLine className="mr-2 h-4 w-4" aria-hidden="true" />Write for w3Develops</Link></Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild size="sm" variant="ghost">
+            <Link href="/news/developer-news-style-guide">Developer News Style Guide</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline"><Link href="/news/write"><PenLine className="mr-2 h-4 w-4" aria-hidden="true" />Write for w3Develops</Link></Button>
+        </div>
       </div>
       {articles.length === 0 ? (
         <p className="text-sm text-muted-foreground">No member articles yet. <Link href="/news/write" className="underline">Apply to write the first one.</Link></p>

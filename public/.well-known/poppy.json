@@ -1,0 +1,11 @@
+{
+  "protocol_version": "1.0",
+  "organization": {
+    "name": "w3Develops",
+    "domain": "w3develops.org"
+  },
+  "auth": {
+    "disabled": true
+  },
+  "web": {}
+}
