@@ -71,7 +71,8 @@ export async function POST(request: Request) {
     }
     const envelope = rpc.safeParse(decoded);
     if (!envelope.success) return error(-32600, 'Invalid JSON-RPC request.');
-    const { id = null, method, params } = envelope.data;
+    const { id, method, params } = envelope.data;
+    if (id === undefined) return new Response(null, { status: 204, headers });
     const version = request.headers.get('a2a-version') ?? PUBLIC_A2A_VERSION;
     if (version !== PUBLIC_A2A_VERSION) return error(-32009, 'Only A2A 1.0 is supported.', id);
     if (unsupported.has(method)) return error(-32004, 'This agent supports single-message public search.', id);

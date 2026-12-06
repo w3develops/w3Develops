@@ -6,11 +6,12 @@ import { HOME_DESCRIPTION, SITE_PAGES, SITE_SECTIONS, SITE_URL, type SitePage } 
 // assistant needs to describe w3Develops and answer questions about it.
 
 const SUMMARY =
-  'w3Develops is a free, global developer community. Members learn and build together in remote coding study groups and team projects, find mentors, tutors and pair programming partners, take part in competitions and meetups, and follow tech news, all at no cost.';
+  'w3Develops is a free, global developer community. Members learn and build together in remote tech study groups and team projects, find mentors, tutors and pair programming partners, take part in competitions and meetups, and follow tech news, all at no cost.';
 
 const DETAILS = [
   `Joining is free at ${SITE_URL}/signup. w3Develops is run by volunteers and supported by donations; there are no ads, and member data is never sold.`,
   'Most activity happens in groups: study groups for learning a topic together, group projects for building a real application as a team, and book clubs for reading together. Members post regular check-ins on their progress to stay accountable.',
+  `To find one, browse the [public study groups](${SITE_URL}/studygroups) by topic and open the group page. Look for **Accepting members** on the listing or group page. Study groups accept joins while they are **New** and have room. Book clubs can also accept members after they start if the host enabled **Open to join anytime**. Joining is a signed-in action. See the [study group guide](${SITE_URL}/docs/guides/study-groups) for the exact steps.`,
 ];
 
 const ABOUT = [

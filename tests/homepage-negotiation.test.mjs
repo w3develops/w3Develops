@@ -63,6 +63,9 @@ test('homepage negotiates the representation without sharing cached HTML with Ma
   await markdown('/?negotiation=markdown-first', 'TEXT/MARKDOWN;q=0.8, */*;q=0.2');
   await html('/?negotiation=markdown-first', 'text/markdown;q=0.1,text/html');
   await html('/', 'text/markdown;q=0, */*;q=1');
+  await html('/', 'text/markdown;q=0.5, */*;q=1');
+  await html('/', 'text/markdown;q=0.5, text/*;q=1');
+  await markdown('/', 'text/markdown;q=0.5, text/html;q=0, text/*;q=1');
   await markdown('/', 'text/markdown', 'HEAD');
   const rsc = await get('/?_rsc=example', 'text/markdown', { headers: { RSC: '1' } });
   assert.doesNotMatch(rsc.headers.get('Content-Type') || '', markdownType);
@@ -91,7 +94,9 @@ test('homepage negotiates the representation without sharing cached HTML with Ma
   assert.match(search.headers.get('Content-Type'), markdownType);
   assert.equal(search.headers.get('Content-Signal'), contentSignal);
   assert.equal(search.headers.get('Accept-Query'), 'q');
-  assert.ok((await search.text()).includes('https://w3develops.org/docs/guides/study-groups'));
+  const links = [...(await search.text()).matchAll(/\]\((https:\/\/[^)]+)\)/g)]
+    .map(([, target]) => new URL(target));
+  assert.ok(links.some(link => link.origin === 'https://w3develops.org' && link.pathname === '/docs/guides/study-groups'));
   const noMatch = await get('/.well-known/search?q=nosuchpublictopicxvzq', 'text/markdown');
   assert.match(await noMatch.text(), /No matching public pages/);
   for (const invalid of ['/.well-known/search', '/.well-known/search?q=hello&q=world', '/.well-known/search?q=' + 'a'.repeat(161)]) {

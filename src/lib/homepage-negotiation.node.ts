@@ -6,6 +6,9 @@ const CONTENT_SIGNAL = 'search=yes, ai-input=no, ai-train=no';
 function prefersMarkdown(accept: string | undefined) {
   let markdown = -1;
   let html = -1;
+  let xhtml = -1;
+  let text = -1;
+  let any = -1;
   for (const range of (accept || '').split(',')) {
     const [name, ...params] = range.toLowerCase().split(';').map(part => part.trim());
     const weight = params.find(param => /^q\s*=/.test(param));
@@ -13,9 +16,13 @@ function prefersMarkdown(accept: string | undefined) {
     if (!/^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?|\.\d{1,3})$/.test(value)) continue;
     const q = Number(value);
     if (name === 'text/markdown') markdown = Math.max(markdown, q);
-    if (name === 'text/html' || name === 'application/xhtml+xml') html = Math.max(html, q);
+    if (name === 'text/html') html = Math.max(html, q);
+    if (name === 'application/xhtml+xml') xhtml = Math.max(xhtml, q);
+    if (name === 'text/*') text = Math.max(text, q);
+    if (name === '*/*') any = Math.max(any, q);
   }
-  return markdown > 0 && markdown >= html;
+  const preferredHtml = Math.max(xhtml, html >= 0 ? html : text >= 0 ? text : any);
+  return markdown > 0 && markdown >= preferredHtml;
 }
 
 function applyHomepageNegotiation(req: IncomingMessage, res: ServerResponse) {

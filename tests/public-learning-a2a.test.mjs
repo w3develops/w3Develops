@@ -59,10 +59,16 @@ test('A2A discovery resolves to a bounded public search service', { timeout: 20_
   assert.equal(message.role, 'ROLE_AGENT');
   assert.ok(message.contextId);
   assert.equal(result.result.task, undefined);
-  const links = message.parts[0].text.match(/https:\/\/\S+/g);
-  assert.ok(links.includes('https://w3develops.org/docs/guides/study-groups'));
+  const links = [...message.parts[0].text.matchAll(/https:\/\/\S+/g)].map(([link]) => new URL(link));
+  assert.ok(links.some(link => link.pathname === '/docs/guides/study-groups'));
   assert.ok(links.length <= 8);
-  assert.ok(links.every(link => new URL(link).hostname === 'w3develops.org'));
+  assert.ok(links.every(link => link.origin === 'https://w3develops.org'));
+
+  const { id: _id, ...notification } = payload;
+  const acknowledgment = await send(notification);
+  assert.equal(acknowledgment.status, 204);
+  assert.equal(await acknowledgment.text(), '');
+  assert.equal((await (await send({ ...payload, id: null })).json()).id, null);
 
   const fileRequest = structuredClone(payload);
   fileRequest.params.message.parts = [{ url: 'https://example.invalid/file' }];
