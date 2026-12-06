@@ -200,9 +200,9 @@ export default function Home() {
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
               <div className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm">Collaborate</div>
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">Connect with Remote Coding Study Groups</h2>
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">Connect with Remote Tech Study Groups</h2>
               <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                Geography should not be a barrier to learning and collaboration. At w3Develops, you can connect with motivated individuals from around the world through our dedicated remote coding study groups. These groups provide a platform for members to discuss challenges, share knowledge, and work together on assignments. This collaborative environment fosters a deep understanding of complex topics and helps you stay motivated on your learning journey.
+                Geography should not be a barrier to learning and collaboration. At w3Develops, you can connect with motivated individuals from around the world through our dedicated remote tech study groups. These groups provide a platform for members to discuss challenges, share knowledge, and work together on assignments. This collaborative environment fosters a deep understanding of complex topics and helps you stay motivated on your learning journey.
               </p>
             </div>
             <div className="mx-auto max-w-5xl">
@@ -220,7 +220,7 @@ export default function Home() {
                      <li className="flex flex-col items-center text-center gap-2 p-4">
                         <BookOpen className="h-8 w-8 text-primary"/>
                         <h3 className="text-lg font-bold">Structured Support</h3>
-                        <p className="text-sm text-muted-foreground">Our remote coding study groups offer a consistent and reliable support system for your development path.</p>
+                        <p className="text-sm text-muted-foreground">Our remote tech study groups offer a consistent and reliable support system for your development path.</p>
                     </li>
                 </ul>
             </div>
@@ -309,8 +309,8 @@ export default function Home() {
 
         <section className="w-full pt-8 md:pt-16">
             <div className="container px-4 md:px-6 text-center space-y-8">
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline">Join Active Remote Coding Study Groups</h2>
-                <p className="mx-auto max-w-[700px] text-muted-foreground md:text-lg/relaxed">Geography is no longer a barrier to your career. Connect with motivated peers from around the world through our dedicated remote coding study groups.</p>
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline">Join Active Remote Tech Study Groups</h2>
+                <p className="mx-auto max-w-[700px] text-muted-foreground md:text-lg/relaxed">Geography is no longer a barrier to your career. Connect with motivated peers from around the world through our dedicated remote tech study groups.</p>
                  <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-1 md:grid-cols-3">
                   <div className="flex flex-col items-center text-center gap-2 p-4">
                     <h3 className="text-xl font-bold">Global Network</h3>
