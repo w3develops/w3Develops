@@ -1,0 +1,23 @@
+{
+  "name": "@w3develops/cli",
+  "version": "0.1.0",
+  "description": "Search public w3Develops learning resources and read the approved study-group directory.",
+  "license": "BSD-3-Clause",
+  "homepage": "https://w3develops.org/developers",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JonDevOps/w3Develops.git",
+    "directory": "packages/cli"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "w3develops": "./w3develops.mjs"
+  },
+  "files": [
+    "w3develops.mjs",
+    "client.mjs",
+    "CHANGELOG.md"
+  ]
+}

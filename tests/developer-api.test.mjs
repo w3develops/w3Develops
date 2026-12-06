@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { test } from 'node:test';
 import { initializeApp } from 'firebase-admin/app';
@@ -66,6 +69,35 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
   disabled.kill();
   await disabledExit;
   await startServer(localPort, 'true');
+
+  const cliTemp = await mkdtemp(join(tmpdir(), 'w3develops-cli-'));
+  t.after(() => rm(cliTemp, { recursive: true, force: true }));
+  const packed = await exec('npm', ['pack', './packages/cli', '--json', '--pack-destination', cliTemp, '--offline', '--ignore-scripts']);
+  const [archive] = JSON.parse(packed.stdout);
+  assert.deepEqual(archive.files.map(file => file.path).sort(), [
+    'CHANGELOG.md', 'LICENSE', 'README.md', 'client.mjs', 'package.json', 'w3develops.mjs',
+  ]);
+  const prefix = join(cliTemp, 'install');
+  await exec('npm', ['install', '--prefix', prefix, '--offline', '--ignore-scripts', '--no-audit', '--no-fund',
+    '--no-package-lock', join(cliTemp, archive.filename)]);
+  const installedCli = join(prefix, 'node_modules', '.bin', 'w3develops');
+  assert.equal((await exec(installedCli, ['--version'], { env })).stdout.trim(), archive.version);
+  assert.match((await exec(installedCli, ['--help'], { env })).stdout, /w3develops search <keywords>/);
+  const markdownSearch = await exec(installedCli, ['search', 'JavaScript study groups'], { env });
+  assert.match(markdownSearch.stdout, /https:\/\/w3develops\.org\/docs\/guides\/study-groups/);
+  const jsonSearch = await exec(installedCli, ['search', 'JavaScript study groups', '--json'], { env });
+  assert.deepEqual(JSON.parse(jsonSearch.stdout), { markdown: markdownSearch.stdout });
+  await assert.rejects(exec(installedCli, ['search'], { env }), {
+    code: 1,
+    stderr: /Enter search keywords between 1 and 160 characters/,
+  });
+  await assert.rejects(exec(installedCli, ['study-groups'], {
+    env: { ...env, DEVELOPER_API_TEST_ORIGIN: 'http://127.0.0.1:65536' },
+    timeout: 2500,
+  }), {
+    code: 1,
+    stderr: /The development issuer must be a loopback URL with a valid port/,
+  });
 
   const password = 'local-test-password-704';
   const uid = 'developer-api-test';
@@ -201,26 +233,33 @@ test('developer API gates, explicit consent, atomic code exchange, data isolatio
   assert.equal(canonicalExchange.status, 200);
   assert.equal((await query((await canonicalExchange.json()).access_token)).status, 200);
 
-  const cli = spawn(process.execPath, ['scripts/developer-cli.mjs'], { env: { ...env, DEVELOPER_API_NO_OPEN: 'true' } });
-  t.after(() => { if (cli.exitCode === null) cli.kill(); });
-  const cliExit = once(cli, 'exit');
-  let cliUrl = '';
-  let cliOutput = '';
-  cli.stdout.on('data', chunk => { cliOutput += chunk; });
-  const url = await new Promise((resolve, reject) => {
-    cli.stderr.on('data', chunk => {
-      cliUrl += chunk;
-      const match = cliUrl.match(/\n(http:\/\/[^\n]+)\n/);
-      if (match) resolve(match[1]);
+  async function readCliDirectory(executable, args) {
+    const cli = spawn(executable, args, { env: { ...env, DEVELOPER_API_NO_OPEN: 'true' } });
+    t.after(() => { if (cli.exitCode === null) cli.kill(); });
+    const cliExit = once(cli, 'exit');
+    let cliUrl = '';
+    let cliOutput = '';
+    cli.stdout.on('data', chunk => { cliOutput += chunk; });
+    const url = await new Promise((resolve, reject) => {
+      cli.stderr.on('data', chunk => {
+        cliUrl += chunk;
+        const match = cliUrl.match(/\n(http:\/\/[^\n]+)\n/);
+        if (match) resolve(match[1]);
+      });
+      cliExit.then(() => reject(new Error(cliUrl)), reject);
     });
-    cliExit.then(() => reject(new Error(cliUrl)), reject);
-  });
-  const cliInteraction = await browserStart(url);
-  const allowed = await memberAction({ action: 'allow', nonce: cliInteraction.nonce }, cliInteraction.cookie);
-  assert.equal(allowed.status, 200);
-  assert.equal((await fetch((await allowed.json()).redirect)).status, 200);
-  assert.equal((await cliExit)[0], 0);
-  assert.deepEqual(JSON.parse(cliOutput).items, page.items);
+    const cliInteraction = await browserStart(url);
+    const allowed = await memberAction({ action: 'allow', nonce: cliInteraction.nonce }, cliInteraction.cookie);
+    assert.equal(allowed.status, 200);
+    assert.equal((await fetch((await allowed.json()).redirect)).status, 200);
+    assert.equal((await cliExit)[0], 0);
+    return JSON.parse(cliOutput).items;
+  }
+  const tokenRecords = database.collection('developerApiTokens').where('uid', '==', uid);
+  const beforeCli = (await tokenRecords.get()).docs.map(doc => doc.id);
+  assert.deepEqual(await readCliDirectory(installedCli, ['study-groups']), page.items);
+  assert.deepEqual(await readCliDirectory(process.execPath, ['scripts/developer-cli.mjs']), page.items);
+  assert.deepEqual((await tokenRecords.get()).docs.map(doc => doc.id), beforeCli);
 
   await auth.updateUser(uid, { disabled: true });
   assert.equal((await query(raw)).status, 401);

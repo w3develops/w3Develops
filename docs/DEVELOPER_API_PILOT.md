@@ -23,7 +23,7 @@ node scripts/developer-access.mjs approve member-firebase-uid
 node scripts/developer-access.mjs publish-group group-document-id 'Approved title' 'Approved public summary'
 ```
 
-Use the group ID from the canonical public group page. Review the title and summary before publishing them. Use `withdraw-group` with the group ID to remove the entry. Run `node scripts/developer-cli.mjs` to open the browser, approve the grant, and read the approved summaries. Users can revoke their access from the access page. Maintainers can run `node scripts/developer-access.mjs revoke member-firebase-uid`.
+Use the group ID from the canonical public group page. Review the title and summary before publishing them. Use `withdraw-group` with the group ID to remove the entry. Run `w3develops study-groups` from a [local CLI install](../packages/cli/README.md) or `node scripts/developer-cli.mjs` from the repository. Both commands open the browser for consent and read the approved summaries. Users can revoke their access from the access page. Maintainers can run `node scripts/developer-access.mjs revoke member-firebase-uid`.
 
 The authorization page requires an existing, recently authenticated Firebase user token and a bound, single-use browser interaction. Pilot clients receive a developer token intended for the API. Configure logs to redact credential request bodies, bearer values, callback queries and cookie headers. Verify redaction before admitting a real member. Review request volume and the Firestore/Auth reads before expanding admission. The API caps reads per member across instances. The early anonymous throttle is per instance and does not depend on an unverified forwarded address.
 

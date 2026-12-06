@@ -51,6 +51,10 @@ W3Develops has the following constraint:
 
 It's free so resources are sometimes stretched.
 
+## Developer tools
+
+Use the [Developers portal](https://w3develops.org/developers) to try the public API, connect an agent, or request pilot access. The [CLI package](packages/cli/README.md) shows how to install a local tarball and search the same public learning resources from a terminal.
+
 ## Bugs and Issues
 
 Have a bug or an issue with this template? [Open a new issue](https://github.com/w3develops/w3develops/issues) here on GitHub. For security reporting please [read the SECURITY section](https://github.com/w3develops/w3Develops/blob/main/.github/SECURITY.md)
