@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@dnd-kit/core": "^6.1.0",
-    "@dnd-kit/sortable": "^8.0.0",
+    "@dnd-kit/sortable": "^10.0.0",
     "@modelcontextprotocol/server": "2.4.0",
     "@node-oauth/oauth2-server": "5.3.1",
     "@radix-ui/react-accordion": "^1.1.2",
