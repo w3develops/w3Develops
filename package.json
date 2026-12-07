@@ -33,7 +33,7 @@
     "@radix-ui/react-tooltip": "^1.4.1",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
-    "firebase": "^12.10.0",
+    "firebase": "^13.4.0",
     "firebase-admin": "14.5.1",
     "google-auth-library": "11.3.4",
     "lucide-react": "^0.577.0",
