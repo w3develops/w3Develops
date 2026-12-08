@@ -51,7 +51,7 @@ test('A2A discovery resolves to a bounded public search service', { timeout: 20_
   const response = await send(payload);
   assert.equal(response.status, 200);
   assert.match(response.headers.get('Cache-Control'), /no-store/);
-  assert.equal(response.headers.get('Content-Signal'), 'search=yes, ai-input=no, ai-train=no');
+  assert.equal(response.headers.get('Content-Signal'), 'search=yes, ai-input=yes, ai-train=yes');
   assert.equal(response.headers.get('Set-Cookie'), null);
   const result = await response.json();
   assert.equal(result.id, 'search');

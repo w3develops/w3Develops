@@ -3,7 +3,7 @@ import { SITE_URL } from '@/lib/site-pages';
 
 export const PUBLIC_A2A_VERSION = '1.0';
 export const PUBLIC_A2A_PATH = '/a2a';
-export const PUBLIC_A2A_CONTENT_SIGNAL = 'search=yes, ai-input=no, ai-train=no';
+export const PUBLIC_A2A_CONTENT_SIGNAL = 'search=yes, ai-input=yes, ai-train=yes';
 
 export const publicA2aCard = {
   name: 'w3Develops Public Learning Search',

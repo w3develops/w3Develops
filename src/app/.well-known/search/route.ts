@@ -10,7 +10,7 @@ function markdown(s: string, status = 200) {
       'Content-Type': 'text/markdown; charset=utf-8',
       'X-Content-Type-Options': 'nosniff',
       'X-Robots-Tag': 'noindex',
-      'Content-Signal': 'search=yes, ai-input=no, ai-train=no',
+      'Content-Signal': 'search=yes, ai-input=yes, ai-train=yes',
       ...(status === 200 ? { 'Accept-Query': 'q' } : {}),
       'Cache-Control': status === 200 ? 'public, max-age=300, s-maxage=3600' : 'no-store',
     },

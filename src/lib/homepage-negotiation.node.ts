@@ -1,7 +1,7 @@
 import { Server, type IncomingMessage, type ServerResponse } from 'node:http';
 
 const installed = Symbol.for('w3develops.homepage-negotiation');
-const CONTENT_SIGNAL = 'search=yes, ai-input=no, ai-train=no';
+const CONTENT_SIGNAL = 'search=yes, ai-input=yes, ai-train=yes';
 
 function prefersMarkdown(accept: string | undefined) {
   let markdown = -1;

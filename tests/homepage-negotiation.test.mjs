@@ -6,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const markdownType = /^text\/markdown\b/i;
 const htmlType = /^text\/html\b/i;
-const contentSignal = 'search=yes, ai-input=no, ai-train=no';
+const contentSignal = 'search=yes, ai-input=yes, ai-train=yes';
 
 test('homepage negotiates the representation without sharing cached HTML with Markdown', { timeout: 25_000 }, async t => {
   const externalUrl = process.env.HOMEPAGE_TEST_URL;

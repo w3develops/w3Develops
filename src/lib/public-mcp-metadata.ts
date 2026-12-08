@@ -6,7 +6,7 @@ export const PUBLIC_MCP_VERSION = '1.0.0';
 export const PUBLIC_MCP_TOOL = 'find_public_learning_resources';
 export const PUBLIC_MCP_DESCRIPTION =
   'Search curated public w3Develops learning links and descriptions.';
-export const PUBLIC_MCP_CONTENT_SIGNAL = 'search=yes, ai-input=no, ai-train=no';
+export const PUBLIC_MCP_CONTENT_SIGNAL = 'search=yes, ai-input=yes, ai-train=yes';
 // Versions verified by the official SDK client and the initialize smoke test.
 export const PUBLIC_MCP_PROTOCOL_VERSIONS = ['2026-07-28', '2025-11-25'];
 
