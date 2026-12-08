@@ -2,7 +2,7 @@
 #
 # Allow crawling of all content
 User-agent: *
-Content-Signal: search=yes, ai-input=no, ai-train=no
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Disallow:
 
 Sitemap: https://w3develops.org/sitemap.xml

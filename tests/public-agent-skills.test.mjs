@@ -82,5 +82,5 @@ test('the ARD and AI Catalog paths advertise the public skill and learning MCP',
     assert.ok(entry.representativeQueries.length >= 2 && entry.representativeQueries.length <= 5);
   }
   assert.match(robots, /^Agentmap: https:\/\/w3develops\.org\/\.well-known\/ard\.json$/m);
-  assert.match(robots, /^Content-Signal: search=yes, ai-input=no, ai-train=no$/m);
+  assert.match(robots, /^Content-Signal: search=yes, ai-input=yes, ai-train=yes$/m);
 });

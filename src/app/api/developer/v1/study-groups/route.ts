@@ -36,7 +36,7 @@ export async function GET(request: Request) {
     if (budget === 'revoked') return challenge(true, target);
     if (budget === 'limited') return limited();
     return json(await publicGroupDirectory(limit, params.cursor), 200, {
-      'Content-Signal': 'search=yes, ai-input=no, ai-train=no',
+      'Content-Signal': 'search=yes, ai-input=yes, ai-train=yes',
     });
   } catch {
     return json({ error: 'temporarily_unavailable' }, 503);

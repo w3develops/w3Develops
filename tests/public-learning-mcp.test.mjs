@@ -11,7 +11,7 @@ const headers = {
   Accept: 'application/json, text/event-stream',
 };
 const tool = 'find_public_learning_resources';
-const contentSignal = 'search=yes, ai-input=no, ai-train=no';
+const contentSignal = 'search=yes, ai-input=yes, ai-train=yes';
 
 test('public learning MCP supports the official legacy and modern client, one read-only tool, and cards', { timeout: 30_000 }, async t => {
   const port = process.env.PUBLIC_MCP_TEST_PORT || '3207';
