@@ -114,9 +114,14 @@ const nextConfig = {
       ],
     }, {
       // Tor Browser offers the site's onion address (issue #345), served by
-      // a Tor onion service that proxies to this site
-      source: '/:path*',
-      headers: [{ key: 'Onion-Location', value: `http://${ONION_HOST}/:path*` }],
+      // a Tor onion service that proxies to this site. The homepage has its
+      // own rule: with no path to fill in, Next.js left ":path*" in the
+      // address as text, so Tor Browser offered http://<onion>/:path* (#599)
+      source: '/',
+      headers: [{ key: 'Onion-Location', value: `http://${ONION_HOST}/` }],
+    }, {
+      source: '/:path+',
+      headers: [{ key: 'Onion-Location', value: `http://${ONION_HOST}/:path+` }],
     }];
   },
   async rewrites() {
