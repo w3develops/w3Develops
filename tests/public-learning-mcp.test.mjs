@@ -52,6 +52,7 @@ test('public learning MCP supports the official legacy and modern client, one re
   }
   assert.equal(card.$schema, 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json');
   assert.equal(card.name, 'org.w3develops/public-learning');
+  assert.deepEqual(card.repository, { url: 'https://github.com/w3develops/w3Develops', source: 'github' });
   assert.deepEqual(card.remotes, [{
     type: 'streamable-http', url: 'https://w3develops.org/mcp', supportedProtocolVersions: ['2026-07-28', '2025-11-25'],
   }]);
