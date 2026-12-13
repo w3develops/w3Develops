@@ -18,7 +18,7 @@ export function servePublicMcpCard() {
     version: PUBLIC_MCP_VERSION,
     description: PUBLIC_MCP_DESCRIPTION,
     websiteUrl: SITE_URL + '/docs',
-    repository: { url: 'https://github.com/JonDevOps/w3Develops', source: 'github' },
+    repository: { url: 'https://github.com/w3develops/w3Develops', source: 'github' },
     remotes: [{
       type: 'streamable-http',
       url: SITE_URL + PUBLIC_MCP_PATH,
