@@ -16,4 +16,4 @@ The [public resource directory](/api/v1/resources) also provides curated links a
 
 For personal projects that need the approved study-group directory, sign in and [request developer API access](/developer/access). Describe your use case without including personal data or credentials. A maintainer reviews the request. Approved developers use the w3Develops CLI and consent in their browser before it receives a short-lived read-only token.
 
-The site's [content-use policy](/robots.txt) permits search indexing and opts out of AI input and training.
+See the site's [current content-use policy](/robots.txt) for its preferences on search, AI input, and AI training.

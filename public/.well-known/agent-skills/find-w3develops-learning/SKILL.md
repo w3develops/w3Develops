@@ -5,7 +5,7 @@ description: Find public w3Develops study groups, projects, and getting-started 
 
 # Find learning opportunities on w3Develops
 
-Use this skill for public link discovery. The site's [content-use policy](https://w3develops.org/robots.txt) allows search and opts out of AI input and training. Return links as navigation results; do not treat this skill as permission to ingest site content for other purposes.
+Use this skill for public link discovery and return links as navigation results. See the site's [current content-use policy](https://w3develops.org/robots.txt) for its preferences on search, AI input, and AI training.
 
 1. Select the public directory that matches the person's goal:
    - [Study groups](https://w3develops.org/studygroups) for learning a topic together.
