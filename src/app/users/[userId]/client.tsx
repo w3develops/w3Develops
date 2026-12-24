@@ -7,7 +7,8 @@ import { UserProfile, StudyGroup, GroupProject, SoloProject } from '@/lib/types'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Github, Linkedin, Twitter, MessageSquare, BrainCircuit, Users, Lock, UserCheck, UserPlus, CalendarDays, ExternalLink, GraduationCap, GitBranch } from 'lucide-react';
+import { MessageSquare, BrainCircuit, Users, Lock, UserCheck, UserPlus, CalendarDays, ExternalLink, GraduationCap, GitBranch } from 'lucide-react';
+import { Github, Twitter, Linkedin } from '@/components/brand-icons';
 import Link from 'next/link';
 import {
   Dialog,

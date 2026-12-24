@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { GithubAuthProvider, GoogleAuthProvider, signInWithPopup, type AuthProvider } from 'firebase/auth';
-import { Github } from 'lucide-react';
+import { Github } from '@/components/brand-icons';
 import { useAuth } from '@/firebase';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
