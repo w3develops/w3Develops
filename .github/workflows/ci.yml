@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - run: npm ci
       - run: npm ci
         working-directory: functions
@@ -31,7 +31,7 @@ jobs:
         working-directory: functions
       - run: npm run build
       - run: node --test tests/homepage-negotiation.test.mjs tests/public-learning-mcp.test.mjs tests/public-learning-a2a.test.mjs tests/public-agent-skills.test.mjs tests/developers-page.test.mjs tests/content-security-policy.test.mjs tests/onion-location.test.mjs
-      # The rules tests run in the Firestore emulator, which needs the Firebase CLI
-      - run: npm install -g firebase-tools
+      # Keep the emulator tooling pinned so CLI updates do not change PR checks.
+      - run: npm install -g firebase-tools@16.0.1
       - run: npm run test:rules
       - run: npm run test:developer-api
