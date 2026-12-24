@@ -49,6 +49,7 @@
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
     "@modelcontextprotocol/client": "2.6.0",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/node": "^20.14.9",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -56,7 +57,7 @@
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
     "postcss": "^8",
-    "tailwindcss": "^3.4.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"
   },
   "overrides": {
