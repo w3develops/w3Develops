@@ -16,12 +16,12 @@ import {
     Info,
     History,
     Users,
-    Github,
     Flag,
     Lightbulb,
     Palette,
     ExternalLink
 } from 'lucide-react';
+import { Github } from '@/components/brand-icons';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/site-pages';
