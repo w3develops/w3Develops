@@ -49,6 +49,7 @@
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
     "@modelcontextprotocol/client": "2.6.0",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/node": "^20.14.9",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
