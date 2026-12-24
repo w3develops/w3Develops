@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { collection, Query, orderBy, where, limit, query, Timestamp } from 'firebase/firestore';
-import { Users, Search, CalendarDays, PlusCircle, Github } from 'lucide-react';
+import { Users, Search, CalendarDays, PlusCircle, } from 'lucide-react';
+import { Github } from '@/components/brand-icons';
 import { useCollection, useUser, useFirestore } from '@/firebase';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';

@@ -1,7 +1,8 @@
 
 'use client';
 
-import { Github, Youtube, Facebook, Instagram, Linkedin, Twitter, Podcast } from 'lucide-react';
+import { Podcast } from 'lucide-react';
+import { Github, Twitter, Linkedin, Instagram, Youtube, Facebook } from '@/components/brand-icons';
 import { CookieSettingsButton } from '@/components/ConsentBanner';
 import Link from 'next/link';
 
